@@ -1,5 +1,3 @@
-SELECT * FROM dividends;
-
 INSERT INTO dividends (ticker, dividend_per_share, shares_held, record_date)
 VALUES -- 2025
        ('RECLTD', 4.60, 3, '2025-10-26'),
@@ -35,4 +33,8 @@ VALUES -- 2025
        ('HAPPSTMNDS', 3.05, 4, '2026-11-06'),
        ('POWERGRID', 3.00, 7, '2026-11-06'),
        ('PFC', 4.10, 24, '2026-11-17'),
-       ('ASHOKLEY', 1.00, 7, '2026-11-20';
+       ('ASHOKLEY', 1.00, 7, '2026-11-20');
+
+
+
+SELECT * FROM dividends;
