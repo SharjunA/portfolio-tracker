@@ -1,108 +1,163 @@
 # Portfolio Tracker
 
-A Python portfolio analytics backend that derives current positions from a PostgreSQL transaction ledger, fetches live NSE prices, calculates P&L, and generates terminal and Excel reports.
+A Python-based portfolio analytics application that reconstructs investment positions from a PostgreSQL transaction ledger, retrieves market prices, calculates unrealised P&L and automates portfolio reporting.
 
-## Source of truth
+## Features
 
-PostgreSQL is the application source of truth:
+- Transaction-based portfolio reconstruction using weighted-average costing.
+- Market-data integration through Yahoo Finance (`yfinance`).
+- Local price caching with a 15-minute TTL and automatic retries.
+- Investment valuation, unrealised P&L and portfolio returns.
+- Terminal and Excel reports with historical CSV snapshots.
+- Scheduled reporting with optional visualisations.
+- Automated testing using Pytest.
+- Docker-based PostgreSQL environment.
 
-- `transactions` contains buys and sells.
-- `instruments` contains display names, categories, and market-data symbols.
-- `db/portfolio_repository.py` reads both tables and returns domain `Holding` objects.
-- `core/position_calculator.py` contains the database-independent weighted-average cost calculation.
+## Tech Stack
 
-`config/holdings.py` remains as an explicit compatibility fallback during the migration. It is not used by default.
+| Component | Technology |
+|---|---|
+| Language | Python |
+| Database | PostgreSQL |
+| Database Driver | psycopg2 |
+| Market Data | yfinance |
+| Reporting | openpyxl, Matplotlib (optional) |
+| Testing | Pytest |
+| Infrastructure | Docker Compose |
 
-## Setup
+## Architecture
 
-1. Create a local environment file:
-
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-   Set `DB_USER` and `DB_PASSWORD` to the values you want PostgreSQL to use.
-
-2. Start PostgreSQL:
-
-   ```powershell
-   docker compose up -d database
-   ```
-
-3. Apply the schema and seed data in this order. The instrument seed must be loaded before transactions because the schema enforces the foreign key.
-
-   ```powershell
-   Get-Content db/migrations/001_initial_schema.sql | docker exec -i portfolio_tracker_db psql -U $env:DB_USER -d $env:DB_NAME
-   Get-Content db/migrations/002_instruments.sql | docker exec -i portfolio_tracker_db psql -U $env:DB_USER -d $env:DB_NAME
-   Get-Content db/seed/instruments.sql | docker exec -i portfolio_tracker_db psql -U $env:DB_USER -d $env:DB_NAME
-   Get-Content db/seed/transactions.sql | docker exec -i portfolio_tracker_db psql -U $env:DB_USER -d $env:DB_NAME
-   ```
-
-   The commands above assume the same connection values are available in the current PowerShell session. Alternatively, run the SQL with your preferred PostgreSQL client.
-
-4. Install Python dependencies:
-
-   ```powershell
-   python -m pip install -r requirements.txt
-   ```
-
-## Running reports
-
-The PostgreSQL-backed path is the default:
-
-```powershell
-python main.py --report terminal
-python main.py --report all --no-cache
+```mermaid
+flowchart TD
+    A[CLI / Scheduler] --> B[Portfolio Repository]
+    C[(PostgreSQL)] --> B
+    B --> D[Position Calculator]
+    D --> E[Portfolio]
+    E --> F[Market Data Fetcher]
+    F <--> G[JSON Cache]
+    F <--> H[Yahoo Finance]
+    F --> I[Portfolio Summary]
+    I --> J[Terminal Report]
+    I --> K[Excel Report]
+    I --> L[CSV History]
 ```
 
-For the scheduled runner:
+PostgreSQL serves as the source of truth:
 
-```powershell
-python scheduler/auto_report.py --source db
-python scheduler/auto_report.py --loop --interval 30 --source db
-```
+- `transactions` stores historical BUY and SELL records.
+- `instruments` stores instrument metadata and market-data symbols.
 
-Use `--source static` only while PostgreSQL is unavailable and you intentionally want the compatibility holdings list.
+Current positions are derived from transaction history rather than maintained independently. Financial calculations are separated from database access and external services for maintainability and testability.
 
-## Project structure
+## Project Structure
 
 ```text
-portfolio_tracker/
-|-- config/
-|   |-- settings.py
-|   `-- holdings.py                 # temporary compatibility fallback
-|-- core/
-|   |-- models.py                   # domain models and summary calculations
-|   |-- fetcher.py                  # live prices and local cache
-|   |-- position_calculator.py      # pure transaction aggregation
-|   `-- portfolio.py                # refresh orchestration and history
-|-- db/
-|   |-- connection.py
-|   |-- portfolio_repository.py     # PostgreSQL adapter
-|   |-- migrations/
-|   |   |-- 001_initial_schema.sql
-|   |   `-- 002_instruments.sql
-|   `-- seed/
-|       |-- instruments.sql
-|       |-- transactions.sql
-|       `-- dividends.sql
-|-- reports/
-|   |-- terminal.py
-|   `-- excel.py
-|-- scheduler/
-|   |-- auto_report.py
-|   `-- alerts.py
-|-- tests/
-|-- data/                           # local cache, exports, and history
-|-- docker-compose.yml
-|-- main.py
-`-- requirements.txt
+portfolio-tracker/
+├── config/       # Configuration and static fallback
+├── core/         # Financial calculations and market data
+├── db/           # Database access, migrations and seeds
+├── reports/      # Terminal, Excel and chart generation
+├── scheduler/    # Scheduled reporting and alert rules
+├── tests/        # Automated tests
+├── utils/        # Logging and formatting
+├── data/         # Cache, exports and historical snapshots
+├── main.py
+├── docker-compose.yml
+├── requirements.txt
+└── .env.example
 ```
 
-## Tests
+## Getting Started
+
+**Prerequisites:** Python, Docker and Docker Compose.
+
+### 1. Configure the environment
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Update the database credentials in `.env`.
+
+### 2. Install dependencies
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+For optional chart generation:
+
+```powershell
+python -m pip install matplotlib
+```
+
+### 3. Start PostgreSQL
+
+```powershell
+docker compose up -d database
+```
+
+### 4. Initialise the database
+
+Once PostgreSQL is ready, apply the migrations and seed files in the following order:
+
+```powershell
+$files = @(
+    "db/migrations/001_initial_schema.sql",
+    "db/migrations/002_instruments.sql",
+    "db/seed/instruments.sql",
+    "db/seed/transactions.sql"
+)
+
+foreach ($file in $files) {
+    Get-Content $file | docker compose exec -T database sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+    if ($LASTEXITCODE -ne 0) { throw "Failed: $file" }
+}
+```
+
+Run these initialization scripts only once on a fresh database.
+
+## Usage
+
+```powershell
+# Generate terminal and Excel reports
+python main.py
+
+# Generate terminal report only
+python main.py --report terminal
+
+# Bypass cached prices
+python main.py --no-cache
+
+# Run scheduled reporting every 30 minutes
+python scheduler/auto_report.py --loop --interval 30
+```
+
+PostgreSQL is the default data source. Use `--source static` for the legacy compatibility fallback.
+
+Reports and historical snapshots are stored under `data/`.
+
+## Testing
 
 ```powershell
 python -m pytest -q
 ```
 
-The repository tests use fake cursors and do not require a running PostgreSQL instance. A live DB check still requires Docker/PostgreSQL to be running and the schema/seeds to be applied.
+Tests cover financial calculations, transaction aggregation, repository behaviour, price-fetch handling and alert rules.
+
+Database dependencies are simulated using fake connections and cursors. A running PostgreSQL instance is not required for the existing unit tests.
+
+## Limitations & Roadmap
+
+Market prices may be delayed, and unavailable prices are excluded from market-value and P&L calculations, resulting in partial valuations.
+
+Planned improvements:
+
+- [ ] Realised P&L and dividend analytics
+- [ ] Corporate-action handling
+- [ ] Improved market-data validation and reliability
+- [ ] Database and API integration testing
+- [ ] REST API and multi-user support
+- [ ] Web-based portfolio dashboard
