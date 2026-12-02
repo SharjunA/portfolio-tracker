@@ -20,6 +20,7 @@ INSERT INTO instruments (ticker, name, category, market_ticker) VALUES
     ('ITC',        'ITC',                         'stock', 'ITC.NS'),
     ('ITCHOTELS',  'ITC Hotels',                  'stock', 'ITCHOTELS.NS'),
     ('JPL',        'Jio Platforms Ltd',           'stock', 'JPL.NS'),
+    ('KANOHAR',    'Kanohar',                     'stock', 'KANOHAR.NS'),
     ('KPIT',       'KPIT Technologies',           'stock', 'KPIT.NS'),
     ('LICI',       'LIC India',                   'stock', 'LICI.NS'),
     ('MON100',     'Motilal Oswal Nasdaq 100 ETF','etf',   'MON100.NS'),
