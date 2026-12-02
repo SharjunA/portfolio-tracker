@@ -16,7 +16,7 @@ for _d in (CACHE_DIR, EXPORTS_DIR, HISTORY_DIR):
 # ── Fetcher ───────────────────────────────────────────────────────────────────
 CACHE_TTL_MINUTES   = 15        # How long to reuse a cached price
 FETCH_TIMEOUT_SEC   = 10        # Per-ticker timeout
-MAX_RETRIES         = 2         # Retry failed tickers once
+MAX_RETRIES         = 2         # Retry failed tickers twice
 
 # ── Reports ───────────────────────────────────────────────────────────────────
 CURRENCY_SYMBOL     = "₹"

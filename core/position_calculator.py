@@ -16,6 +16,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 
+from tests.test_position_calculator import row
+
 INCLUDE_CHARGES_IN_COST = True
 
 
@@ -65,9 +67,12 @@ def aggregate_transactions(rows: list[TransactionRow]) -> dict[str, Position]:
     positions: dict[str, Position] = {}
 
     for row in rows:
-        pos = positions.setdefault(
-            row.ticker, Position(row.ticker, Decimal("0"), Decimal("0"))
-        )
+        if row.ticker not in positions:
+            positions[row.ticker] = Position(
+                row.ticker, Decimal("0"), Decimal("0")
+            )
+
+        pos = positions[row.ticker]
 
         if row.transaction_type == "BUY":
             cost = row.quantity * row.price

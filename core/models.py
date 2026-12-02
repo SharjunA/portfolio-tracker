@@ -12,10 +12,11 @@ class Holding:
     avg_price: Decimal
     category: str = "stock"
 
-    # False for instruments with no configured market data source (e.g. no
-    # market_ticker in the instruments table yet). Such holdings still show
-    # invested value — they just never get a market_price, by design, not
-    # because a fetch failed. See core.fetcher.fetch_all.
+    """ False for instruments with no configured market data source (e.g. no
+    market_ticker in the instruments table yet). Such holdings still show
+    invested value — they just never get a market_price, by design, not
+    because a fetch failed. See core.fetcher.fetch_all. """
+    
     priceable: bool = True
 
     # Populated after price fetch
