@@ -16,7 +16,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 
-from tests.test_position_calculator import row
 
 INCLUDE_CHARGES_IN_COST = True
 
