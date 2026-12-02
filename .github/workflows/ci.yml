@@ -38,3 +38,6 @@ jobs:
 
       - name: Run tests
         run: python -m pytest -v
+
+      - name: Build Docker image
+        run: docker build -t portfolio-tracker:${{ github.sha }} .

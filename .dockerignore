@@ -1,0 +1,15 @@
+.git/
+.github/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+config/.env
+config/holdings.py
+db/seed/
+data/
+*.log
+.vscode/
+.idea/
