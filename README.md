@@ -1,5 +1,7 @@
 # Portfolio Tracker
 
+[![CI](https://github.com/SharjunA/portfolio-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/SharjunA/portfolio-tracker/actions/workflows/ci.yml)
+
 A Python-based portfolio analytics application that reconstructs investment positions from a PostgreSQL transaction ledger, retrieves market prices, calculates unrealised P&L and automates portfolio reporting.
 
 ## Features
